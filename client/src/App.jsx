@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+//// UC-01: employee availability editor and manager overview
+import { AvailabilityEditor, AvailabilityOverview } from './Availability.jsx';
 
 // All frontend requests go through Vite's /api proxy to the Express server.
 // The login token is included on routes that require a signed-in user.
@@ -293,6 +295,14 @@ export default function App() {
 
           {/* Team features belong here, after login. Check roles here for the UI,
               and use requireAuth/requireRole on the matching Express routes. */}
+          {/* UC-01: employees edit their own availability */}
+          {user.role === 'employee' && (//
+            <AvailabilityEditor token={token} request={request} />
+          )}
+          {/* UC-01: managers and administrators view all employees' availability */}
+          {(user.role === 'manager' || user.role === 'administrator') && (
+            <AvailabilityOverview token={token} request={request} />
+          )}
           {(user.role === 'manager' || user.role === 'administrator') && (
             <Accounts token={token} readOnly={user.role !== 'manager'} />
           )}

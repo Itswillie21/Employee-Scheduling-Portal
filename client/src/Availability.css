@@ -1,0 +1,21 @@
+/* One day row: day name | time blocks | Add time button */
+.availability-day {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e9ed;
+}
+/* One time block on a single line: start, "to", end, Remove */
+.availability-block {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.availability-day button {
+  font-size: .8rem;
+  padding: 7px 10px;
+}
