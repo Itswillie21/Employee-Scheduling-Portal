@@ -1,53 +1,29 @@
-# Employee Scheduling Portal
-
-Team 13 | ICSI 418Y Software Engineering
-
-## Overview
-
-This project is an employee scheduling portal being developed for our Software Engineering group project. The goal is to provide a central place for managers and employees to manage scheduling-related information.
-
-The application uses React for the frontend, Node.js and Express for the backend, and MongoDB for storing account information.
-
 ## Current Progress
 
-Milestone 4 includes the initial application setup and employee account management.
+Milestone 4 builds employee availability (UC-01) on top of the base code for the initial application setup and employee account management.
+
+### Base Code
 
 - Manager login and authentication
-- Employee account creation
-- Viewing employee accounts
-- Editing employee information
+- Employee account creation, viewing, and editing
 - Activating and deactivating employee accounts
 - Role-based access for managers and employees
 - MongoDB integration
 
-Scheduling, employee availability, and time-off management are planned for later development.
+### Employee Availability (UC-01)
 
-## Running the Project
+- Employees can view and update their recurring weekly availability
+- Availability stays the same until the employee changes it
+- Managers and administrators can view every active employee's availability
+- Changes are validated and a confirmation is shown when saved
 
-Install the dependencies in both the `client` and `server` folders using `npm install`.
+Each availability record is one weekly time block:
 
-Create a `.env` file inside `server` using `.env.example` as a reference. A MongoDB connection string and JWT secret are required.
+| Field | Description |
+|---|---|
+| `employee` | The user's `_id` |
+| `dayOfWeek` | 0 = Sunday ... 6 = Saturday |
+| `startTime` | Start time, `"HH:MM"` |
+| `endTime` | End time, `"HH:MM"` |
 
-Start the backend from the `server` folder:
-
-```bash
-npm run dev
-```
-
-Start the frontend from the `client` folder:
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
-
-The first manager account can be created using the seeding script provided in the server.
-
-## Team
-
-- William Taylor
-- Enes Tasdibek
-- Owen Davis
-- Benny Wang
-- Joshua Ryan
+Scheduling and time-off management are planned for later development.
