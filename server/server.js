@@ -6,6 +6,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('./models/User');
 const { requireAuth, requireRole } = require('./middleware/auth');
+const shiftsRoutes = require('./routes/shifts');
+const timeoffRoutes = require('./routes/timeoff');
 
 // Start one Express app for every feature. Other team routes will be mounted here.
 const app = express();
@@ -129,6 +131,9 @@ app.delete('/api/users/:id', requireAuth, requireRole('manager'), async (req, re
 // Teammates: register your own routes above this error handler, for example:
 // app.use('/api/availability', require('./routes/availabilityRoutes'));
 // Protect each route with requireAuth and requireRole as needed.
+
+app.use('/api/shifts', shiftsRoutes);
+app.use('/api/timeoff', timeoffRoutes);
 
 app.use((error, _req, res, _next) => {
   if (error?.code === 11000) return res.status(409).json({ message: 'That username is already taken.' });
