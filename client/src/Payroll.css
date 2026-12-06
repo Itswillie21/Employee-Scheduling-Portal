@@ -1,0 +1,17 @@
+/* UC-05 uses the existing application's panels, buttons and focus styling. */
+.payroll-controls { display: flex; align-items: end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 18px 0; }
+.payroll-controls label, .payroll-fields label, .payroll-footer label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.payroll-controls select { min-width: 220px; }
+.payroll-period { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.payroll-period span { font-size: .9rem; }
+.payroll-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 24px; }
+.payroll-summary > div { background: #f7f4fa; border: 1px solid #e0d5e7; border-radius: 8px; padding: 14px; display: grid; gap: 6px; }
+.payroll-summary span { font-size: .85rem; color: #5e6370; }
+.payroll-summary strong { font-size: 1.25rem; color: #4b286d; }
+.payroll-timecard { margin: 22px 0; padding: 18px; background: #faf9fb; border: 1px solid #e4dce8; border-radius: 8px; }
+.payroll-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.payroll-footer { border-top: 1px solid #e5dcea; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; }
+.payroll-footer input { width: 160px; }
+.payroll-footer p { margin: 0; }
+.payroll-timecard h3, #payroll-title ~ h3 { margin-top: 22px; }
+@media (max-width: 650px) { .payroll-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .payroll-period { width: 100%; justify-content: space-between; } }
