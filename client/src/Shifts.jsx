@@ -11,6 +11,19 @@ function showDate(date) {
   });
 }
 
+const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function showAvailability(days) {
+  const parts = [];
+  for (const d of days) {
+    for (const block of d.blocks) {
+      parts.push(`${dayNames[d.day]} ${block.start}–${block.end}`);
+    }
+  }
+  if (parts.length === 0) return 'No availability set';
+  return parts.join(', ');
+}
+
 const blankShift = {
   employee: '',
   date: '',
@@ -20,10 +33,10 @@ const blankShift = {
   notes: ''
 };
 
-// UC-04: manager form to create or edit shifts, plus a list of all shifts
 export function ShiftManager({ token, request }) {
   const [employees, setEmployees] = useState([]);
   const [shifts, setShifts] = useState([]);
+  const [availability, setAvailability] = useState([]);
   const [form, setForm] = useState(blankShift);
   const [editId, setEditId] = useState(null);
   const [message, setMessage] = useState('');
@@ -36,14 +49,20 @@ export function ShiftManager({ token, request }) {
   };
 
   useEffect(() => {
-    // Only active employees can be scheduled
     request('/users', { token })
       .then(data => setEmployees(data.users.filter(user => user.role === 'employee' && user.isActive)))
+      .catch(err => setError(err.message));
+    request('/availability', { token })
+      .then(data => setAvailability(data.employees))
       .catch(err => setError(err.message));
     loadShifts();
   }, [token]);
 
-// Create a new shift, or save changes when editing (editId is set)
+  const selected = availability.find(person => person._id === form.employee);
+  const shownShifts = form.employee
+    ? shifts.filter(shift => shift.employee._id === form.employee)
+    : shifts;
+
   const save = async event => {
     event.preventDefault();
     setMessage('');
@@ -55,7 +74,7 @@ export function ShiftManager({ token, request }) {
         method: editId ? 'PATCH' : 'POST',
         body: JSON.stringify(form)
       });
-      setForm(blankShift);
+      setForm({ ...blankShift, employee: form.employee });
       setEditId(null);
       setMessage(data.message);
       loadShifts();
@@ -64,7 +83,6 @@ export function ShiftManager({ token, request }) {
     }
   };
 
-// Fill the form with an existing shift so it can be edited
   const edit = shift => {
     setForm({
       employee: shift.employee._id,
@@ -84,7 +102,7 @@ export function ShiftManager({ token, request }) {
     setEditId(null);
     setError('');
   };
-// Remove a shift after confirming
+
   const remove = async shift => {
     if (!window.confirm('Remove this shift?')) return;
     setMessage('');
@@ -147,6 +165,11 @@ export function ShiftManager({ token, request }) {
               onChange={event => setForm({ ...form, notes: event.target.value })} />
           </label>
         </div>
+        {selected && (
+          <p className="muted">
+            {selected.firstName}'s weekly availability: {showAvailability(selected.days)}
+          </p>
+        )}
         <div className="actions">
           <button type="submit">{editId ? 'Save changes' : 'Create shift'}</button>
           {editId && <button type="button" className="secondary" onClick={cancelEdit}>Cancel</button>}
@@ -156,13 +179,16 @@ export function ShiftManager({ token, request }) {
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="success" role="status">{message}</p>}
 
+      <h3 className="section-title">
+        {selected ? `Shifts for ${selected.firstName} ${selected.lastName}` : 'All shifts'}
+      </h3>
       <div className="table-wrap">
         <table>
           <thead>
             <tr><th>Date</th><th>Employee</th><th>Time</th><th>Position</th><th>Actions</th></tr>
           </thead>
           <tbody>
-            {shifts.map(shift => (
+            {shownShifts.map(shift => (
               <tr key={shift._id}>
                 <td>{showDate(shift.date)}</td>
                 <td>{shift.employee.firstName} {shift.employee.lastName}</td>
@@ -176,7 +202,7 @@ export function ShiftManager({ token, request }) {
                 </td>
               </tr>
             ))}
-            {shifts.length === 0 && (
+            {shownShifts.length === 0 && (
               <tr><td colSpan={5}>No shifts scheduled yet.</td></tr>
             )}
           </tbody>
@@ -186,22 +212,47 @@ export function ShiftManager({ token, request }) {
   );
 }
 
-// UC-04: employee view of their own assigned shifts
 export function MyShifts({ token, request }) {
   const [shifts, setShifts] = useState([]);
+  const [lastSeen, setLastSeen] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     request('/shifts', { token })
-      .then(data => setShifts(data.shifts))
+      .then(data => {
+        setShifts(data.shifts);
+        if (data.shifts.length === 0) return;
+
+        const seenKey = `team13_shifts_seen_${data.shifts[0].employee._id}`;
+        const sessionKey = `team13_shifts_session_${token.slice(-16)}`;
+        try {
+          let before = sessionStorage.getItem(sessionKey);
+          if (before === null) {
+            before = localStorage.getItem(seenKey) || '';
+            sessionStorage.setItem(sessionKey, before);
+            localStorage.setItem(seenKey, new Date().toISOString());
+          }
+          setLastSeen(before);
+        } catch {
+          setLastSeen('');
+        }
+      })
       .catch(err => setError(err.message));
   }, [token]);
+
+  const isNew = shift => lastSeen !== null && (lastSeen === '' || shift.updatedAt > lastSeen);
+  const newCount = shifts.filter(isNew).length;
 
   return (
     <section className="panel">
       <h2>My shifts</h2>
 
       {error && <p className="error" role="alert">{error}</p>}
+      {newCount > 0 && (
+        <p className="success" role="status">
+          You have {newCount} new or updated {newCount === 1 ? 'shift' : 'shifts'}.
+        </p>
+      )}
 
       <div className="table-wrap">
         <table>
@@ -211,7 +262,10 @@ export function MyShifts({ token, request }) {
           <tbody>
             {shifts.map(shift => (
               <tr key={shift._id}>
-                <td>{showDate(shift.date)}</td>
+                <td>
+                  {showDate(shift.date)}
+                  {isNew(shift) && <span className="status new">New</span>}
+                </td>
                 <td>{shift.startTime}–{shift.endTime}</td>
                 <td>{shift.position}</td>
                 <td>{shift.notes || '—'}</td>
