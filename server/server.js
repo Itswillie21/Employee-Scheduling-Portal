@@ -130,6 +130,13 @@ app.delete('/api/users/:id', requireAuth, requireRole('manager'), async (req, re
 // app.use('/api/availability', require('./routes/availabilityRoutes'));
 // Protect each route with requireAuth and requireRole as needed.
 
+// UC-01: availability routes (employee view/update, manager view)
+app.use('/api/availability', require('./routes/availabilityRoutes'));
+// UC-04: shift scheduling routes (manager create/edit/remove, employee view)
+app.use('/api/shifts', require('./routes/shifts')); 
+// UC-02/UC-03: time-off routes (employee request, manager approve/reject)
+app.use('/api/timeoff', require('./routes/timeoff'));   
+
 app.use((error, _req, res, _next) => {
   if (error?.code === 11000) return res.status(409).json({ message: 'That username is already taken.' });
   if (error instanceof mongoose.Error.ValidationError) return res.status(400).json({ message: error.message });

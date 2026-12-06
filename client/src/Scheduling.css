@@ -1,0 +1,61 @@
+select, textarea {
+  border: 1px solid #a9b6c5;
+  border-radius: 5px;
+  font: inherit;
+  padding: 10px;
+  min-width: 0;
+  background: white;
+}
+
+textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+select:focus, textarea:focus {
+  outline: 2px solid #7591ad;
+  outline-offset: 2px;
+}
+
+.section-title {
+  margin-top: 22px;
+}
+
+.status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status.pending {
+  background: #fff4d6;
+  color: #7a5a00;
+}
+
+.status.approved {
+  background: #dff3e6;
+  color: #21613d;
+}
+
+.status.rejected {
+  background: #f8e1e1;
+  color: #a01e25;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+.status.new {
+  background: #ece5f3;
+  color: #4b2a6b;
+  margin-left: 8px;
+}

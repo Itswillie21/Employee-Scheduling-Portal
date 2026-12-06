@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react';
+// UC-01: employee availability editor and manager overview
+import { AvailabilityEditor, AvailabilityOverview } from './Availability.jsx';
+// UC-04: manager scheduling and employee shift view
+import { ShiftManager, MyShifts } from './Shifts.jsx';  
+// UC-02/UC-03: employee time-off requests and manager review
+import { TimeOffRequestForm, TimeOffReview } from './TimeOff.jsx'; 
 
 // All frontend requests go through Vite's /api proxy to the Express server.
 // The login token is included on routes that require a signed-in user.
@@ -285,14 +291,34 @@ export default function App() {
           <section className="panel">
             <h2>Welcome, {user.firstName}</h2>
             <p>Role: {user.role}</p>
-            <p className="muted">
-              Your account is connected. Scheduling, availability, and time off pages
-              will be added as the team builds each feature.
-            </p>
           </section>
 
           {/* Team features belong here, after login. Check roles here for the UI,
               and use requireAuth/requireRole on the matching Express routes. */}
+          {/* UC-01: employees edit their own availability */}
+          {user.role === 'employee' && (//
+            <AvailabilityEditor token={token} request={request} />
+          )}
+          {/* UC-01: managers and administrators view all employees' availability */}
+          {(user.role === 'manager' || user.role === 'administrator') && (
+            <AvailabilityOverview token={token} request={request} />
+          )}
+          {/* UC-04: employees see their assigned shifts */}
+          {user.role === 'employee' && (
+            <MyShifts token={token} request={request} />
+          )}
+          {/* UC-02: employees submit time off and see request status */}
+          {user.role === 'employee' && (
+            <TimeOffRequestForm token={token} request={request} />
+          )}
+          {/* UC-04: managers create, edit, and remove shifts */}
+          {user.role === 'manager' && (
+            <ShiftManager token={token} request={request} />
+          )}
+          {/* UC-03: managers approve or reject pending time-off requests */}
+          {user.role === 'manager' && (
+            <TimeOffReview token={token} request={request} />
+          )}
           {(user.role === 'manager' || user.role === 'administrator') && (
             <Accounts token={token} readOnly={user.role !== 'manager'} />
           )}
