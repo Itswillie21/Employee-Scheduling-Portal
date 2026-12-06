@@ -19,3 +19,19 @@
   font-size: .8rem;
   padding: 7px 10px;
 }
+/* Phone screens: stack the day name, time blocks, and Add time button */
+@media (max-width: 620px) {
+  .availability-day {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .availability-block {
+    flex-wrap: wrap;
+  }
+
+  .availability-block input {
+    flex: 1 1 120px;
+    min-width: 120px;
+  }
+}
