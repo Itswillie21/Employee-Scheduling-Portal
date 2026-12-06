@@ -291,10 +291,6 @@ export default function App() {
           <section className="panel">
             <h2>Welcome, {user.firstName}</h2>
             <p>Role: {user.role}</p>
-            <p className="muted">
-              Your account is connected. Scheduling, availability, and time off pages
-              will be added as the team builds each feature.
-            </p>
           </section>
 
           {/* Team features belong here, after login. Check roles here for the UI,
