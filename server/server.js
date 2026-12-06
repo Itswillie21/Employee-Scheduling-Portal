@@ -135,6 +135,8 @@ app.use('/api/availability', require('./routes/availabilityRoutes'));
 // UC-04: shift scheduling routes (manager create/edit/remove, employee view)
 app.use('/api/shifts', require('./routes/shifts')); 
 // UC-02/UC-03: time-off routes (employee request, manager approve/reject)
+// UC-05: administrator payroll review and actual time-card recording
+app.use('/api/payroll', require('./routes/payroll'));
 app.use('/api/timeoff', require('./routes/timeoff'));   
 
 app.use((error, _req, res, _next) => {

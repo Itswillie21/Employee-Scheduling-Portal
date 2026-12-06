@@ -4,7 +4,9 @@ import { AvailabilityEditor, AvailabilityOverview } from './Availability.jsx';
 // UC-04: manager scheduling and employee shift view
 import { ShiftManager, MyShifts } from './Shifts.jsx';  
 // UC-02/UC-03: employee time-off requests and manager review
-import { TimeOffRequestForm, TimeOffReview } from './TimeOff.jsx'; 
+import { TimeOffRequestForm, TimeOffReview } from './TimeOff.jsx';
+// UC-05: administrator-only review of pay periods and employee time cards
+import Payroll from './Payroll.jsx'; 
 
 // All frontend requests go through Vite's /api proxy to the Express server.
 // The login token is included on routes that require a signed-in user.
@@ -318,6 +320,9 @@ export default function App() {
           {/* UC-03: managers approve or reject pending time-off requests */}
           {user.role === 'manager' && (
             <TimeOffReview token={token} request={request} />
+          )}
+          {user.role === 'administrator' && (
+            <Payroll token={token} request={request} />
           )}
           {(user.role === 'manager' || user.role === 'administrator') && (
             <Accounts token={token} readOnly={user.role !== 'manager'} />

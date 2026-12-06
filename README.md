@@ -41,13 +41,22 @@ Milestone 4 builds employee availability, time-off requests, and schedule manage
 - Each shift is checked against the employee's availability, approved time off, and existing shifts before it is saved
 - Employees can view their assigned shifts, with new or updated shifts marked as New
 
-Administrative review (UC-05) is planned for later development.
+### Payroll Administration (UC-05)
+
+- Administrator accounts can select an employee and select 14-day pay periods.
+- The report retrieves scheduled shifts and approved time off from the existing database records.
+- Scheduled hours are calculated separately from **actual recorded hours**, which are entered through time cards.
+- Administrators can add/update a daily time card with clock in/out times and break/lunch durations. Duplicate employee/date entries update instead of double counting.
+- CSV export includes the selected employee, pay period, shifts, approved time off, time cards and hour totals
+- The optional hourly rate field shows an gross pay estimate, not wages paid or an actual paycheck.
+- Both payroll endpoints require an active logged in administrator, verified on the server.
+
 
 ## Running the Project
 
 Install the dependencies in both the `client` and `server` folders using `npm install`.
 
-Create a `.env` file inside `server` using `.env.example` as a reference. A MongoDB connection string and JWT secret are required.
+Copy `server/.env.example` to `server/.env` and enter the database connection string and a JWT secret of at least 32 characters. Keep `.env` private; do not put credentials in GitHub. Database users and IP access must already be configured in Atlas.
 
 Start the backend from the `server` folder:
 
@@ -63,9 +72,9 @@ npm run dev
 
 Open `http://localhost:5173` in your browser.
 
-The first manager account can be created using the seeding script provided in the server.
+Create a manager account (one-time setup) using `npm run seed:manager` from `server` (requires the configured seed credentials in `.env` as used by `server/scripts/seedAccount.js`). An administrator can be created by running `npm run seed:admin`, with `SEED_USERNAME`, `SEED_PASSWORD`, and optional `SEED_FIRST_NAME` / `SEED_LAST_NAME` in `.env`. Check `seedAccount.js` for the exact expected values. This is a local setup script, not a public registration endpoint.
 
-On macOS, if the backend fails with `EADDRINUSE` on port 5000, turn off AirPlay Receiver in System Settings → General → AirDrop & Handoff.
+
 
 ## Team
 
